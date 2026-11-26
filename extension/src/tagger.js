@@ -34,13 +34,13 @@
 
   const ST = {
     leafDraggable(root = document) {
-      return qsa(root, '[draggable="true"]').filter(e => e.firstElementChild && !e.querySelector('[draggable="true"]'));
+      return qsa(root, '[draggable="true"]').filter(e => e.firstElementChild && !e.querySelector('[draggable="true"]') && !e.closest('nav, header, [role="banner"], [role="tablist"]'));
     },
     self(card) { return WB.paints(card) && WB.rounded(card) ? card : null; },
     paintedDescendant(card) {
       const w = card.offsetWidth || 1;
       let level = [card];
-      for (let d = 0; d < 4 && level.length; d++) {
+      for (let d = 0; d < 12 && level.length; d++) {
         const next = [];
         for (const el of level) for (const c of el.children) {
           if (WB.paints(c) && WB.rounded(c) && c.offsetWidth >= 0.8 * w) return c;
@@ -50,7 +50,8 @@
       }
       return null;
     },
-    daysText(card) { return textLeaf(card, SEL.ageText); },
+    cardItself(card) { return card; },
+    daysText(card) { const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { if (!/\d/.test(n.nodeValue)) continue; const p = n.parentElement; if (p && SEL.ageText.test(p.textContent || '')) return p; } return null; },
     numberLeafOutsideCards(col) {
       const re = /^\s*\d{1,4}\s*$/;
       for (const child of col.children) {
@@ -93,15 +94,38 @@
     return null;
   };
 
+  const notHeader = e => !e.closest('[data-testid*="column-header"]');
+  const outer = list => {
+    const holds = new Map(list.map(e => [e, 0]));
+    const above = new Map(list.map(e => {
+      const a = [];
+      for (let p = e.parentElement; p; p = p.parentElement) if (holds.has(p)) { a.push(p); holds.set(p, holds.get(p) + 1); }
+      return [e, a];
+    }));
+    return list.filter(e => holds.get(e) <= 1 && !above.get(e).some(p => holds.get(p) <= 1));
+  };
+  WB.shape = card => {
+    const rows = [];
+    const walk = (el, depth) => {
+      if (rows.length >= 30 || depth > 8) return;
+      const s = getComputedStyle(el), id = (el.getAttribute('data-testid') || '').replace(/[A-Z][A-Z0-9]+-\d+/g, 'KEY');
+      rows.push([depth, el.tagName, id, el.getAttribute('draggable') === 'true' ? 'DRAG' : '', el.getAttributeNames().filter(n => n.startsWith('data-wb')).join(','), el.offsetWidth + 'x' + el.offsetHeight, s.backgroundColor, s.borderTopLeftRadius, s.overflow].join(' | '));
+      for (const c of el.children) walk(c, depth + 1);
+    };
+    walk(card, 0);
+    return rows.join('\n');
+  };
+
   WB.resolve = () => {
     const R = { ok: false };
     const cardPick = pick(SEL.card, c => {
       const list = c === '@leafDraggable' ? ST.leafDraggable() : isCss(c) ? qsa(document, c) : null;
-      return list && list.length ? list : null;
+      const real = list && outer(list.filter(notHeader));
+      return real && real.length ? real : null;
     });
     if (!cardPick) return R;
     R.cardCand = cardPick.cand;
-    R.findCards = root => R.cardCand === '@leafDraggable' ? ST.leafDraggable(root) : qsa(root, R.cardCand);
+    R.findCards = root => outer((R.cardCand === '@leafDraggable' ? ST.leafDraggable(root) : qsa(root, R.cardCand)).filter(notHeader));
     R.cards = cardPick.value;
     const first = R.cards[0];
 
@@ -119,11 +143,16 @@
     for (let i = 0; root && i < 10 && !cols.every(c => root.contains(c)); i++) root = root.parentElement;
     R.root = root || document.body;
 
-    const surfPick = pick(SEL.cardSurface, c => c === '@self' ? ST.self(first) : c === '@paintedDescendant' ? ST.paintedDescendant(first)
-      : isCss(c) ? (first.matches(c) ? first : qs(first, c)) : null);
+    const surfaceFor = (c, card) => c === '@self' ? ST.self(card) : c === '@paintedDescendant' ? ST.paintedDescendant(card)
+      : c === '@cardItself' ? ST.cardItself(card) : isCss(c) ? (card.matches(c) ? card : qs(card, c)) : null;
+    const surfPick = pick(SEL.cardSurface, c => {
+      for (const card of R.cards.slice(0, 20)) { const el = surfaceFor(c, card); if (el) return { card, el }; }
+      return null;
+    });
+    R.sample = surfPick ? surfPick.value.card : first;
     if (surfPick) {
       R.surfaceCand = surfPick.cand;
-      R.surfaceSig = surfPick.value === first ? ':scope' : sigOf(surfPick.value);
+      R.surfaceSig = surfPick.value.el === surfPick.value.card ? ':scope' : sigOf(surfPick.value.el);
     }
     R.surfaceOf = card => {
       if (!R.surfaceCand) return null;

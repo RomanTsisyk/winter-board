@@ -4,7 +4,7 @@
 
 A small Chrome extension (Manifest V3) that gives Jira Cloud boards a cosmetic winter theme. The only permission it asks for by name is `storage`, plus access to `*.atlassian.net` pages so it can restyle them. It makes no network requests of its own.
 
-> **Status:** tested only on the fake board included in this repository. It has never been run on a real Jira site.
+> **Status:** early. It passes its tests on the fake board included in this repository and has had first runs on one real Jira Cloud board, where the garland, heading, column and card decorations appeared. Fixes for card decorations drawn twice and for missing icicles are not yet confirmed on a real site.
 
 ![Winter Board on the demo board, light theme](docs/screenshots/board-light.png)
 
@@ -67,7 +67,7 @@ You can open `dev/fake-board.html` directly as a file, but it will look plain: t
 4. Load the extension as above and reload the board.
 5. To see icicles right away, set the thresholds in the popup to 1, 2 and 3 days.
 
-This path has not been tried yet. Expect to adjust selectors.
+This path has only been partly tried. Expect to adjust selectors.
 
 ## Privacy
 
@@ -88,7 +88,7 @@ What follows comes from reading the code in `extension/`.
 
 **Network.** The extension code contains no `fetch`, `XMLHttpRequest`, WebSocket or beacon calls and loads no remote scripts, styles, images or fonts. The popup has one ordinary link to the Creative Commons licence, which opens only if you click it.
 
-**Also worth knowing.** Messages starting with `[winter-board]` may appear in the page console. The extension's images and fonts are web-accessible to `atlassian.net` pages, so such a page could detect that the extension is installed.
+**Also worth knowing.** Messages starting with `[winter-board]` may appear in the page console. For troubleshooting it also prints the structure of one card there (tag names, `data-testid` values with issue keys masked, sizes and background colours, no card text). The extension's images and fonts are web-accessible to `atlassian.net` pages, so such a page could detect that the extension is installed.
 
 ## Adapting selectors
 
@@ -121,7 +121,7 @@ If an effect reports `missing: free ... ::after` (or `::before`), the page alrea
 
 ## Known limits
 
-- **Tested only on the fake board, never on a real Jira.** Real markup may differ in ways that disable or misplace effects.
+- **Only partly tried on a real Jira.** Real markup may differ in ways that disable or misplace effects.
 - Checked on macOS with Google Chrome 158. Other systems and browsers are untested.
 - Age is read from text such as `10d` or `10 days`. An indicator drawn as dots or icons is not read.
 - Not checked against real boards: long virtualised columns, swimlanes, cards that clip overflow, keyboard focus outlines.

@@ -1,17 +1,20 @@
 (globalThis.WB = globalThis.WB || {}).SEL = {
   card: [
     '[data-testid="platform-board-kit.ui.card.card"]',
+    '[data-vc="business-board-column"] [draggable="true"]',
     '[data-testid*="card"][draggable="true"]',
     '@leafDraggable'
   ],
   cardSurface: [
     '@self',
-    '@paintedDescendant'
+    '@paintedDescendant',
+    '@cardItself'
   ],
   cardAge: [
     '@daysText'
   ],
   column: [
+    '[data-vc="business-board-column"]',
     '[data-testid="platform-board-kit.ui.column.draggable-column.styled-wrapper"]',
     '@siblingsOfCard'
   ],

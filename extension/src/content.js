@@ -60,7 +60,8 @@
 
   function probe(R) {
     const p = {};
-    const card = R.cards[0], surf = R.surfaceOf(card);
+    const card = R.sample || R.cards[0], surf = R.surfaceOf(card);
+    if (!surf || R.surfaceCand === '@cardItself') WB.log('card shape:\n' + WB.shape(card));
     p.surface = !!surf;
     if (surf) {
       p.sBefore = WB.pseudoFree(surf, '::before');
@@ -118,6 +119,7 @@
     WB.safe('village', () => WB.markClear(R));
     tagSingles();
     scanNow(true, true);
+    WB.log('card shape:\n' + WB.shape(R.sample));
     applyTheme();
     applyFeatures();
     loadFont();
