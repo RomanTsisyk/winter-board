@@ -1,0 +1,25 @@
+Winter Board - NOTICE
+
+1. Robot artwork (assets/robot.svg, assets/icon.svg, icons/*.png)
+
+   The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.
+
+   License: https://creativecommons.org/licenses/by/3.0/
+   Source of the required wording: https://developer.android.com/distribute/marketing-tools/brand-guidelines
+   Modification made here: a knitted hat was added to the robot head.
+
+   Android is a trademark of Google LLC.
+   The Android wordmark and custom typeface are not used.
+
+2. Other drawings (assets/*.svg except robot.svg and icon.svg)
+
+   Original drawings made for this extension (village, baubles, icicles, frost, snowman, trees, garland).
+
+3. Fonts
+
+   No fonts are included. If you add a font to fonts/, keep its license file next to it
+   (for SIL OFL 1.1: the OFL.txt file with its copyright line). See fonts/README.txt.
+
+4. Affiliation
+
+   This project is not affiliated with or endorsed by Atlassian or Google.

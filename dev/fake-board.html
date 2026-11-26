@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-color-mode="light" data-theme="light:light dark:dark">
+<head>
+<meta charset="utf-8">
+<title>DEMO board - Fake Jira</title>
+<style>
+:root{--nav:#0B1E3F;--nav2:#163059;--nav-line:#2B4673;--nav-ink:#E3EBF7;--nav-ink2:#A9BBD6}
+:root,:root[data-color-mode="light"]{--ds-surface:#FFFFFF;--ds-surface-sunken:#F7F8F9;--ds-surface-raised:#FFFFFF;--ds-text:#172B4D;--ds-text-subtle:#44546F;--ds-text-subtlest:#626F86;--ds-background-neutral:#091E420F;--ds-border:#091E4224;--ds-link:#0C66E4;--ds-shadow-raised:0 1px 1px #091E4240,0 0 1px #091E424F;--chip-b:#C3CAD5;--age:#E9EDF2;--age-old:#FFE0DC;--age-old-t:#AE2E24;--input-b:#8590A2}
+:root[data-color-mode="dark"]{--ds-surface:#1D2125;--ds-surface-sunken:#161A1D;--ds-surface-raised:#22272B;--ds-text:#B6C2CF;--ds-text-subtle:#9FADBC;--ds-text-subtlest:#8C9BAB;--ds-background-neutral:#A1BDD914;--ds-border:#A6C5E229;--ds-link:#579DFF;--ds-shadow-raised:0 0 0 1px #A6C5E21A,0 1px 2px #03040480;--chip-b:#454F59;--age:#2C333A;--age-old:#5D1F1A;--age-old-t:#FFB3AB;--input-b:#738496;--nav:#08111F;--nav2:#13203A;--nav-line:#22324F}
+@media (prefers-color-scheme:dark){:root[data-color-mode="auto"]{--ds-surface:#1D2125;--ds-surface-sunken:#161A1D;--ds-surface-raised:#22272B;--ds-text:#B6C2CF;--ds-text-subtle:#9FADBC;--ds-text-subtlest:#8C9BAB;--ds-border:#A6C5E229;--ds-link:#579DFF;--ds-shadow-raised:0 0 0 1px #A6C5E21A,0 1px 2px #03040480;--chip-b:#454F59;--age:#2C333A;--age-old:#5D1F1A;--age-old-t:#FFB3AB;--input-b:#738496;--nav:#08111F;--nav2:#13203A;--nav-line:#22324F}}
+*{box-sizing:border-box}
+html{background:var(--ds-surface)}
+body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;font:14px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--ds-text);background:var(--ds-surface)}
+.fk-nav{height:56px;flex:0 0 56px;background:var(--nav);border-bottom:1px solid var(--nav-line);display:flex;align-items:center;gap:14px;padding:0 18px;color:var(--nav-ink)}
+.fk-logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;color:#fff}
+.fk-logo i{width:26px;height:26px;border-radius:7px;background:#2F7FE8;display:grid;place-items:center;font-style:normal}
+.fk-search{width:560px;margin-left:150px;height:34px;border-radius:8px;background:var(--nav2);border:1px solid var(--nav-line);display:flex;align-items:center;padding:0 12px;color:var(--nav-ink2)}
+.fk-create{height:32px;border:0;border-radius:6px;background:#0C66E4;color:#fff;font:600 14px/1 inherit;padding:0 14px}
+.fk-sp{flex:1}
+.fk-dot{width:26px;height:26px;border-radius:50%;background:#1F845A;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.fk-main{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--ds-surface)}
+.fk-head{padding:22px 24px 0}
+.fk-crumb{font-size:13px;color:var(--ds-text-subtlest)}
+.fk-h1{margin:6px 0 0;font-size:24px;line-height:32px;font-weight:600;color:var(--ds-text)}
+.fk-tabs{display:flex;gap:22px;height:40px;align-items:flex-end;border-bottom:1px solid var(--ds-border);margin-top:6px;color:var(--ds-text-subtle);font-weight:500}
+.fk-tabs a{padding-bottom:9px;border-bottom:2px solid transparent}
+.fk-tabs a.on{color:var(--ds-link);border-color:var(--ds-link)}
+.fk-tools{display:flex;align-items:center;gap:8px;height:52px;margin-top:6px}
+.fk-bsearch{width:190px;height:32px;border:1px solid var(--input-b);border-radius:6px;display:flex;align-items:center;padding:0 10px;color:var(--ds-text-subtlest)}
+.fk-btn{height:32px;border-radius:6px;border:1px solid var(--ds-border);background:var(--ds-surface);color:var(--ds-text-subtle);font:500 14px/1 inherit;padding:0 11px}
+.fk-btn.on{background:#E9F2FF;color:#0C66E4}
+.fk-board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:8px 24px 14px;background:var(--ds-surface);overflow:auto}
+.fk-col{border-radius:12px;background:var(--ds-surface-sunken);padding:0 8px 8px;min-height:100%}
+.fk-colh{display:flex;align-items:center;gap:7px;height:42px;padding:2px 6px 0;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ds-text-subtle)}
+.fk-cnt{min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:var(--age);display:inline-grid;place-items:center;font-size:11px;letter-spacing:0}
+.fk-list{display:flex;flex-direction:column;gap:8px}
+.fk-wrap{border-radius:8px}
+.fk-card{position:relative;background:var(--ds-surface-raised);border-radius:8px;box-shadow:var(--ds-shadow-raised);padding:10px 12px 8px;cursor:pointer}
+.fk-card:hover{background:color-mix(in srgb,var(--ds-surface-raised) 94%,#091E42)}
+.fk-more{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:4px;border:0;background:var(--ds-surface-sunken);color:var(--ds-text-subtle);display:none}
+.fk-card:hover .fk-more{display:block}
+.fk-t{font-size:14px;line-height:20px;color:var(--ds-text);margin-bottom:6px}
+.fk-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.fk-chip{font-size:11px;line-height:16px;padding:0 5px;border-radius:3px;border:1px solid var(--chip-b);color:var(--ds-text-subtle)}
+.fk-epic{font-size:11px;line-height:18px;padding:0 6px;border-radius:3px;font-weight:600;background:#DFD8FD;color:#5E4DB2}
+.fk-due{font-size:11px;line-height:18px;font-weight:600;color:#AE2E24;padding:0 5px;border-radius:3px;border:1px solid var(--chip-b)}
+.fk-foot{display:flex;align-items:center;gap:6px;height:24px}
+.fk-ti{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:800}
+.fk-key{font-size:12px;font-weight:600;color:var(--ds-text-subtle);white-space:nowrap}
+.fk-age{font-size:11px;font-weight:700;line-height:16px;padding:0 5px;border-radius:3px;background:var(--age);color:var(--ds-text-subtle);white-space:nowrap}
+.fk-age.old{background:var(--age-old);color:var(--age-old-t)}
+.fk-pr{width:16px;text-align:center;font-weight:800}
+.fk-av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:700;color:#fff}
+.fk-blanket{position:fixed;inset:0;background:rgba(9,30,66,.54);z-index:500;display:none}
+.fk-modal{position:fixed;left:50%;top:120px;transform:translateX(-50%);width:600px;height:400px;background:var(--ds-surface);border-radius:8px;z-index:510;display:none;padding:24px;box-shadow:0 8px 12px rgba(9,30,66,.25)}
+body.modal .fk-blanket,body.modal .fk-modal{display:block}
+body.break-pseudo .fk-card::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 0 transparent}
+</style>
+</head>
+<body>
+<header class="fk-nav" data-testid="fake.top-nav" id="nav">
+  <span>⋮⋮⋮</span><span class="fk-logo"><i>▲</i>ACME</span>
+  <div class="fk-search">Search</div><button class="fk-create">+ Create</button><span class="fk-sp"></span>
+  <span>🔔</span><span>?</span><span>⚙</span><span class="fk-dot">ME</span>
+</header>
+<main class="fk-main" data-testid="fake.page">
+  <div class="fk-head">
+    <div class="fk-crumb">Projects / Mobile App</div>
+    <h1 class="fk-h1" id="title">Mobile App</h1>
+    <nav class="fk-tabs"><a>Summary</a><a>Timeline</a><a>Backlog</a><a class="on">Board</a><a>Calendar</a><a>List</a><a>Reports</a></nav>
+    <div class="fk-tools"><div class="fk-bsearch">Search board</div><button class="fk-btn" id="onlyMine">Only my issues</button><button class="fk-btn">Recently updated</button><button class="fk-btn">Epic ▾</button><button class="fk-btn">Type ▾</button><span class="fk-sp"></span><button class="fk-btn">Group: None ▾</button></div>
+  </div>
+  <div class="fk-board" data-testid="fake.board" id="board"></div>
+</main>
+<div class="fk-blanket"></div><div class="fk-modal" role="dialog" aria-label="Fake issue"><h2>DEMO-7</h2><p>Fake issue view (modal, z-index 510).</p></div>
+<script>
+(() => {
+  const BREAK = new Set((new URLSearchParams(location.search).get('break') || '').split(',').filter(Boolean));
+  if (BREAK.has('all')) ['age', 'draggable', 'h1', 'banner'].forEach(b => BREAK.add(b));
+  const COLS = ['Backlog', 'Selected', 'In Progress', 'Review', 'Testing', 'Done'];
+  const TYPES = { story: ['#63BA3C', '▮'], bug: ['#E5493A', '●'], task: ['#4BADE8', '✓'] };
+  const PR = { high: ['#E5493A', '⌃'], med: ['#F79232', '='], low: ['#2684FF', '⌄'] };
+  const state = { filter: false, extra: 0, cards: [
+    { c: 0, k: 'DEMO-7', t: 'Reading list that works without signal', ch: ['storage', 'sync'], age: 24, ty: 'story', pr: 'high', av: ['JN', '#6E5DC6'] },
+    { c: 0, k: 'DEMO-9', t: 'Photo grid stutters while scrolling', ch: ['perf', 'mobile'], age: 17, ty: 'bug', pr: 'med', av: ['PQ', '#1F845A'] },
+    { c: 1, k: 'DEMO-12', t: 'Night colours for the preferences page', ch: ['ui'], epic: 'Preferences', age: 3, ty: 'story', pr: 'med', av: ['UV', '#C9372C'], mine: true },
+    { c: 1, k: 'DEMO-14', t: 'Upload stops when the phone is turned sideways', ch: ['mobile'], due: '12 Dec', age: 6, ty: 'bug', pr: 'high', av: ['XY', '#0C66E4'] },
+    { c: 1, k: 'DEMO-18', t: 'Swipe down to reload the timeline', ch: ['ui'], age: 1, ty: 'task', pr: 'low', av: ['GH', '#B65C02'], mine: true },
+    { c: 2, k: 'DEMO-21', t: 'Move the HTTP client to its next major release', ch: ['upkeep'], age: 12, ty: 'task', pr: 'med', av: ['PQ', '#1F845A'] },
+    { c: 2, k: 'DEMO-24', t: 'Drawings for screens with nothing to show', ch: ['design'], age: 2, ty: 'story', pr: 'low', av: ['JN', '#6E5DC6'] },
+    { c: 3, k: 'DEMO-31', t: 'Send a recipe to a friend', ch: ['feature'], age: 4, ty: 'story', pr: 'med', av: ['GH', '#B65C02'] },
+    { c: 5, k: 'DEMO-33', t: 'Glanceable weather tile', ch: ['tile'], age: 1, ty: 'story', pr: 'med', av: ['UV', '#C9372C'] },
+    { c: 5, k: 'DEMO-28', t: 'Spoken labels for the booking form', ch: ['a11y'], age: 8, ty: 'task', pr: 'low', av: ['XY', '#0C66E4'] }
+  ] };
+  const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const ageHtml = a => BREAK.has('age') ? `<span class="fk-age" title="${a} days">${'•'.repeat(Math.min(4, Math.ceil(a / 5)))}</span>` : `<span class="fk-age${a >= 10 ? ' old' : ''}"><span>${a}d</span></span>`;
+  const card = d => `<div class="fk-wrap" ${BREAK.has('draggable') ? '' : 'draggable="true"'} data-testid="fake.card-container">
+    <div class="fk-card" data-testid="fake.card"><button class="fk-more" aria-label="More">⋯</button>
+      <div class="fk-t">${esc(d.t)}</div>
+      <div class="fk-chips">${d.epic ? `<span class="fk-epic">${d.epic}</span>` : ''}${d.ch.map(c => `<span class="fk-chip">${c}</span>`).join('')}${d.due ? `<span class="fk-due">▦ ${d.due}</span>` : ''}</div>
+      <div class="fk-foot"><span class="fk-ti" style="background:${TYPES[d.ty][0]}">${TYPES[d.ty][1]}</span><span class="fk-key">${d.k}</span>${ageHtml(d.age)}<span class="fk-sp"></span><span class="fk-pr" style="color:${PR[d.pr][0]}">${PR[d.pr][1]}</span><span class="fk-av" style="background:${d.av[1]}">${d.av[0]}</span></div>
+    </div></div>`;
+  function render() {
+    const list = state.cards.filter(d => !state.filter || d.mine);
+    document.getElementById('board').innerHTML = COLS.map((name, i) => {
+      const cs = list.filter(d => d.c === i);
+      return `<div class="fk-col" data-testid="fake.column"><div class="fk-colh"><span>${name}</span><span class="fk-cnt">${cs.length}</span></div><div class="fk-list" data-testid="fake.column.cards">${cs.map(card).join('')}</div></div>`;
+    }).join('');
+  }
+  if (BREAK.has('h1')) { const h = document.getElementById('title'); const d = document.createElement('div'); d.className = h.className; d.textContent = h.textContent; h.replaceWith(d); }
+  if (BREAK.has('banner')) { const n = document.getElementById('nav'); n.removeAttribute('data-testid'); const d = document.createElement('div'); d.className = n.className; d.innerHTML = n.innerHTML; n.replaceWith(d); }
+  if (BREAK.has('pseudo')) document.body.classList.add('break-pseudo');
+  window.fake = {
+    setTheme: m => document.documentElement.setAttribute('data-color-mode', m),
+    rerender: render,
+    filter: on => { state.filter = !!on; document.getElementById('onlyMine').classList.toggle('on', !!on); render(); },
+    addCards: n => { for (let i = 0; i < n; i++) { state.extra++; state.cards.push({ c: 1 + (i % 3), k: 'DEMO-' + (100 + state.extra), t: 'Generated card number ' + state.extra, ch: ['load'], age: (i * 7) % 30, ty: ['story', 'bug', 'task'][i % 3], pr: 'low', av: ['ZZ', '#626F86'] }); } render(); },
+    openModal: () => document.body.classList.add('modal'),
+    closeModal: () => document.body.classList.remove('modal'),
+    cardCount: () => document.querySelectorAll('.fk-card').length
+  };
+  render();
+})();
+</script>
+</body>
+</html>

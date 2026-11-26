@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Winter Board (local)",
+  "short_name": "Winter Board",
+  "version": "0.1.0",
+  "description": "Cosmetic winter theme for Jira Cloud boards. Local only: no network, no data collection, writes nothing to Jira.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "src/background.js" },
+  "action": {
+    "default_title": "Winter Board",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "commands": {
+    "toggle-winter": {
+      "suggested_key": { "default": "Alt+Shift+W" },
+      "description": "Turn Winter Board on or off"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.atlassian.net/*"],
+      "css": ["src/winter.css"],
+      "js": ["src/config.js", "src/selectors.js", "src/core.js", "src/tagger.js", "src/content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*", "fonts/*"],
+      "matches": ["https://*.atlassian.net/*"]
+    }
+  ]
+}

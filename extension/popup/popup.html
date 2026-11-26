@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Winter Board</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="../assets/robot.svg" alt="" width="30" height="25">
+  <h1>Winter Board</h1>
+  <label class="sw big" title="Main switch (Alt+Shift+W)"><input type="checkbox" id="enabled"><span></span></label>
+</header>
+<p id="state" class="state">…</p>
+<section id="list" aria-label="Effects">
+  <label class="row"><span>Icicles and frost by card age</span><span class="sw"><input type="checkbox" data-f="ice"><span></span></span></label>
+  <label class="row"><span>Village and glass columns</span><span class="sw"><input type="checkbox" data-f="village"><span></span></span></label>
+  <label class="row"><span>Baubles under each card</span><span class="sw"><input type="checkbox" data-f="hem"><span></span></span></label>
+  <label class="row"><span>Heading</span><span class="sw"><input type="checkbox" data-f="title"><span></span></span></label>
+  <label class="row x"><span>Snowman in an empty column</span><span class="sw"><input type="checkbox" data-f="snowman"><span></span></span></label>
+  <label class="row x"><span>Tree in the last column</span><span class="sw"><input type="checkbox" data-f="tree"><span></span></span></label>
+  <label class="row x"><span>Light garland</span><span class="sw"><input type="checkbox" data-f="garland"><span></span></span></label>
+  <label class="row"><span>Motion (twinkling lights)</span><span class="sw"><input type="checkbox" data-f="motion"><span></span></span></label>
+</section>
+<details>
+  <summary>Thresholds and date</summary>
+  <div class="grid">
+    <label>Frost from, days <input type="number" min="1" max="999" data-t="0"></label>
+    <label>Snow cap from, days <input type="number" min="1" max="999" data-t="1"></label>
+    <label>Ice from, days <input type="number" min="1" max="999" data-t="2"></label>
+    <label>Turn off after <input type="date" id="until"></label>
+  </div>
+</details>
+<details id="statusBox">
+  <summary>This tab</summary>
+  <pre id="status">…</pre>
+</details>
+<details>
+  <summary>About</summary>
+  <p class="small">Local only: no network requests, no data collection, writes nothing to Jira. Alt+Shift+W turns everything on or off.</p>
+  <p class="small">The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">Creative Commons</a> 3.0 Attribution License. Modified here: a knitted hat was added. Android is a trademark of Google LLC. Details: NOTICE.txt.</p>
+  <p class="small">The village, baubles, icicles, snowman, trees and garland are original drawings made for this extension. Not affiliated with or endorsed by Atlassian or Google.</p>
+</details>
+<script src="../src/config.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
